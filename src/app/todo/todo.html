@@ -1,0 +1,164 @@
+<header class="header container">
+  <h1 class="logo">Todo List</h1>
+  <nav class="nav">
+    <button class="nav__btn nav__btn--primary" aria-current="page">今天</button>
+    <button class="nav__btn">即将到来</button>
+    <button class="nav__btn">全部</button>
+  </nav>
+  <button class="nav__btn" (click)="toggleTheme()">
+    {{ theme() === 'dark' ? '切到浅色' : '切到深色' }}
+  </button>
+</header>
+<main class="container">
+  <section class="panel">
+    <div class="panel__head">
+      <h2 class="panel__title">我的任务</h2>
+      <div class="panel__tools">
+        <div class="search">
+          <input
+            class="search__input"
+            type="search"
+            placeholder="搜索任务…"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+          />
+          <span class="search__icon" aria-hidden>🔎</span>
+        </div>
+        <div class="filters">
+          <button
+            class="chip"
+            [class.is-active]="currentFilter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            全部
+          </button>
+          <button
+            class="chip"
+            [class.is-active]="currentFilter() === 'active'"
+            (click)="setFilter('active')"
+          >
+            进行中
+          </button>
+          <button
+            class="chip"
+            [class.is-active]="currentFilter() === 'done'"
+            (click)="setFilter('done')"
+          >
+            已完成
+          </button>
+          <div class="divider"></div>
+          <select
+            class="select"
+            [ngModel]="sortKey()"
+            (ngModelChange)="sortKey.set($event)"
+          >
+            <option value="">排序：默认</option>
+            <option value="pri-desc">优先级高→低</option>
+            <option value="pri-asc">优先级低→高</option>
+            <option value="date-asc">截止时间近→远</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <form class="add" autocomplete="off" (ngSubmit)="add()">
+      <input
+        class="add__input"
+        type="text"
+        name="title"
+        placeholder="添加任务，例如：修复登录 Bug"
+        [ngModel]="newTitle()"
+        (ngModelChange)="newTitle.set($event)"
+      />
+      <div class="add__right">
+        <input
+          class="add__date"
+          type="date"
+          [ngModel]="newDue()"
+          (ngModelChange)="newDue.set($event)"
+          name="due"
+        />
+        <select
+          class="add__select"
+          aria-label="选择优先级"
+          [ngModel]="newPriority()"
+          (ngModelChange)="newPriority.set($event)"
+          name="priority"
+        >
+          <option value="normal" selected>普通</option>
+          <option value="high">高</option>
+          <option value="low">低</option>
+        </select>
+        <button class="btn btn--primary" type="submit">添加</button>
+      </div>
+    </form>
+
+    <ul
+      class="list"
+      role="list"
+      cdkDropList
+      (cdkDropListDropped)="drop($event)"
+    >
+      <app-todo-item
+        *ngFor="let task of filtered(); trackBy: trackById; let i = index"
+        cdkDrag
+        [item]="task"
+        (toggle)="toggle(task)"
+        (remove)="remove(task)"
+        (edit)="openEdit(task)"
+      ></app-todo-item>
+    </ul>
+    <footer class="panel__foot">
+      <span class="muted"
+        >{{ stats().total }} 个任务 · {{ stats().done }} 个已完成</span
+      >
+      <div class="panel__foot-actions">
+        <button class="btn btn--ghost" type="button" (click)="clearDone()">
+          清除已完成
+        </button>
+        <button class="btn" type="button" (click)="exportData()">导出</button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<dialog id="todo-edit-dlg" class="modal">
+  <form
+    method="dialog"
+    class="modal__card"
+    (submit)="$event.preventDefault(); saveEdit()"
+  >
+    <h3>编辑任务</h3>
+    <label
+      >标题
+      <input class="input" [(ngModel)]="editModel().title" name="title" />
+    </label>
+    <div class="row">
+      <label
+        >截止
+        <input
+          class="input"
+          type="date"
+          [(ngModel)]="editModel().due"
+          name="due"
+        />
+      </label>
+      <label
+        >优先级
+        <select
+          class="input"
+          [(ngModel)]="editModel().priority"
+          name="priority"
+        >
+          <option value="high">高</option>
+          <option value="normal">普通</option>
+          <option value="low">低</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" (click)="closeEdit()">取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>

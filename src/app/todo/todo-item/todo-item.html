@@ -1,0 +1,28 @@
+<li class="item" [class.is-done]="item.done">
+  <span class="drag-handle" cdkDragHandle title="拖拽排序">⠿</span>
+
+  <label class="item__check">
+    <input type="checkbox" [checked]="item.done" (change)="toggle.emit()" />
+    <span class="custom"></span>
+  </label>
+
+  <div class="item__main">
+    <div class="item__title" [title]="item.title">{{ item.title }}</div>
+    <div class="item__meta">
+      <span class="badge" [class.badge--pri-high]="item.priority==='high'"
+        >{{ item.priority==='high' ? '高优先级' : item.priority==='low' ?
+        '低优先级' : '普通' }}</span
+      >
+      <span class="badge">
+        @if(item.due){ {{ item.due }} }@else { 无截止 }
+      </span>
+      <!-- <span class="badge" *ngIf="item.due; else nodue">{{ item.due }}</span>
+      <ng-template #nodue><span class="badge">无截止</span></ng-template> -->
+    </div>
+  </div>
+
+  <div class="item__actions">
+    <button class="icon-btn" title="编辑" (click)="edit.emit()">✏️</button>
+    <button class="icon-btn" title="删除" (click)="remove.emit()">🗑️</button>
+  </div>
+</li>
