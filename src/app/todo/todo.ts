@@ -3,6 +3,7 @@ import {
   DragDropModule,
   moveItemInArray,
 } from "@angular/cdk/drag-drop";
+import dayjs from "dayjs";
 import { CommonModule } from "@angular/common";
 import {
   Component,
@@ -15,23 +16,33 @@ import { FormsModule } from "@angular/forms";
 import { TodoItem } from "./todo-item/todo-item";
 import { dateToNum, Priority, priRank, Task, uuid } from "./todo.model";
 import { TodoService } from "./todo.service";
-
+import { NzButtonModule } from "ng-zorro-antd/button";
+import { NzInputModule } from "ng-zorro-antd/input";
+import { NzDatePickerModule } from "ng-zorro-antd/date-picker";
+import { NzSelectModule } from "ng-zorro-antd/select";
+import { NzIconModule } from "ng-zorro-antd/icon";
+import { NzModalModule, NzModalService } from "ng-zorro-antd/modal";
 @Component({
   selector: "app-todo",
-  imports: [CommonModule, FormsModule, DragDropModule, TodoItem],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DragDropModule,
+    TodoItem,
+    NzButtonModule,
+    NzInputModule,
+    NzDatePickerModule,
+    NzSelectModule,
+    NzIconModule,
+    NzModalModule,
+  ],
   templateUrl: "./todo.html",
   styleUrl: "./todo.less",
 })
 export class Todo {
   todos!: WritableSignal<Task[]>; // 先声明（非空断言）
-  constructor(private store: TodoService) {
+  constructor(private store: TodoService, private modal: NzModalService) {
     this.todos = this.store.list;
-    // 主题恢复
-    const t =
-      (localStorage.getItem("todo:theme") as "dark" | "light") || "dark";
-    this.theme.set(t);
-    document.documentElement.classList.toggle("light", t === "light");
-
     // 持久化（服务已做，这里确保 Signals 触发）
     effect(() => {
       void this.store.list();
@@ -42,23 +53,13 @@ export class Todo {
   newDue = signal<string | null>(null);
   newPriority = signal<Priority>("normal");
 
-  // 主题
-  theme = signal<"dark" | "light">("dark");
-  toggleTheme() {
-    const next = this.theme() === "dark" ? "light" : "dark";
-    this.theme.set(next);
-    document.documentElement.classList.toggle("light", next === "light");
-    try {
-      localStorage.setItem("todo:theme", next);
-    } catch {}
-  }
-
   // 视图控制
   query = signal("");
   currentFilter = signal<"all" | "active" | "done">("all");
   sortKey = signal<"" | "pri-desc" | "pri-asc" | "date-asc">("");
 
   // 编辑弹窗状态
+  isVisible = false;
   editing = signal<Task | null>(null);
   editModel = signal<{
     title: string;
@@ -73,9 +74,7 @@ export class Todo {
       due: task.due,
       priority: task.priority,
     });
-    (
-      document.getElementById("todo-edit-dlg") as HTMLDialogElement
-    )?.showModal();
+    this.isVisible = true;
   }
 
   saveEdit() {
@@ -95,11 +94,12 @@ export class Todo {
           : t
       )
     );
+    this.store.update(this.todos);
     this.closeEdit();
   }
 
   closeEdit() {
-    (document.getElementById("todo-edit-dlg") as HTMLDialogElement)?.close();
+    this.isVisible = false;
     this.editing.set(null);
   }
 
@@ -154,14 +154,40 @@ export class Todo {
       list.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t))
     );
   }
-  remove(task: Task) {
-    this.store.update((list) => list.filter((t) => t.id !== task.id));
+  async remove(task: Task) {
+    this.modal.confirm({
+      nzTitle: "删除任务",
+      nzContent: `确定删除“${task.title}”吗？此操作不可撤销。`,
+      nzOkText: "删除",
+      nzCancelText: "取消",
+      nzOnOk: () => {
+        this.store.update((list) => list.filter((t) => t.id !== task.id));
+      },
+    });
   }
+
   clearDone() {
     this.store.update((list) => list.filter((t) => !t.done));
   }
   setFilter(f: "all" | "active" | "done") {
     this.currentFilter.set(f);
+  }
+
+  onChange(result: Date | null, type: "add" | "edit" = "add"): void {
+    if (result) {
+      const formatted = dayjs(result).format("YYYY-MM-DD HH:mm:ss");
+      if (type == "add") {
+        this.newDue.set(formatted);
+      } else {
+        this.editModel().due = formatted;
+      }
+    }
+  }
+
+  onOk(result: Date | Date[] | null, type: "add" | "edit" = "add"): void {
+    if (result && result instanceof Date) {
+      this.onChange(result, type);
+    }
   }
 
   exportData() {}

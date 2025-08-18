@@ -1,52 +1,10 @@
-
-// Custom Theming for NG-ZORRO
-// For more information: https://ng.ant.design/docs/customize-theme/en
-@import "../node_modules/ng-zorro-antd/ng-zorro-antd.less";
-
-// Override less variables to here
-// View all variables: https://github.com/NG-ZORRO/ng-zorro-antd/blob/master/components/style/themes/default.less
-
-// @primary-color: #1890ff;
 /* You can add global styles to this file, and also import other style files */
-@import "src/styles/index.less";
-// ========== 全局 ==========
-
 * {
   box-sizing: border-box;
 }
 html,
 body {
   height: 100%;
-}
-body.page {
+  width: 100%;
   margin: 0;
-  background: radial-gradient(
-      1200px 600px at 20% -10%,
-      rgba(59, 130, 246, 0.25),
-      transparent 60%
-    ),
-    radial-gradient(
-      1000px 500px at 120% 10%,
-      rgba(34, 197, 94, 0.18),
-      transparent 55%
-    ),
-    @bg;
-  color: @text;
-  font-family: @font;
 }
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 (@space * 1.25);
-}
-.muted {
-  color: @muted;
-}
-.divider {
-  width: 1px;
-  height: 28px;
-  background: @border;
-  margin: 0 12px;
-}
-
-

@@ -1,0 +1,80 @@
+@import (multiple) "../../../node_modules/ng-zorro-antd/src/style/themes/dark";
+@import "../../../node_modules/ng-zorro-antd/style/color/colors.less"; // 若你有 antd 的调色工具，可保留；没有也可删
+@import "./base";
+@layout-sider-background: @component-background;
+@layout-header-background: @component-background;
+/* 核心品牌 & 语义色 */
+@primary-color: #3b82f6; // 主色
+@success-color: #22c55e;
+@warning-color: #f59e0b;
+@error-color: #ef4444;
+@info-color: @primary-color;
+
+@text-color: fade(@white, 88%); // 主文字
+@text-color-secondary: fade(@white, 65%); // 次文字
+@heading-color: fade(@white, 92%);
+
+@body-background: #0b0f14; // 页面背景
+@component-background: #121a22; // 卡片/组件背景
+@popover-background: @component-background;
+
+@border-color-base: #1e2a36; // 主要边框
+@border-color-split: #1a2430; // 分割线（略深一点）
+
+/* 悬停/激活背景（整体更“克制”） */
+@item-hover-bg: fade(@white, 6%); // 列表/表格 hover
+@item-active-bg: fade(@primary-color, 14%);
+
+/* 选择器/输入类 */
+@input-bg: #101821;
+@input-color: @text-color;
+@input-placeholder-color: fade(@white, 45%);
+@input-border-color: @border-color-base;
+@input-hover-border-color: lighten(@primary-color, 8%);
+
+/* Layout（头/侧/触发器） */
+@layout-body-background: @body-background;
+@layout-header-background: #0d1620;
+@layout-sider-background: @layout-header-background;
+@layout-header-color: @text-color;
+@layout-trigger-background: #132031;
+@layout-trigger-color: #fff;
+
+/* Card / Modal / Drawer */
+@card-background: @component-background;
+@modal-content-bg: @component-background;
+@modal-header-bg: @component-background;
+
+/* Menu（含深色） */
+@menu-bg: @component-background;
+@menu-item-color: @text-color;
+@menu-item-active-bg: fade(@primary-color, 14%); // 选中
+@menu-inline-submenu-bg: #0f1823;
+
+@menu-dark-bg: @layout-header-background;
+@menu-dark-item-hover-bg: fade(@white, 6%);
+@menu-dark-item-active-bg: fade(@primary-color, 22%); // 深色选中更明显
+@menu-dark-selected-item-text-color: @white;
+@menu-dark-selected-item-icon-color: @white;
+
+/* Tabs / Tag / Table 等辅色 */
+@tabs-ink-bar-color: @primary-color;
+@tag-default-bg: #0e141b;
+
+
+
+/* 滚动条（与深色融合）——放到全局也行 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: fade(@white, 18%);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: fade(@white, 28%);
+}

@@ -1,0 +1,57 @@
+<nz-layout class="main">
+  <nz-sider
+    class="sider"
+    nzCollapsible
+    [(nzCollapsed)]="isCollapsed"
+    [nzTrigger]="null"
+    nzTheme="dark"
+  >
+    <div class="avatar">
+      <nz-avatar nzIcon="user" [nzSize]="42"></nz-avatar>
+    </div>
+    <ul nz-menu class="sidebar-menu" nzMode="inline">
+      <!--全部-->
+      <li nz-menu-item>
+        <nz-icon nzType="schedule" nzTheme="outline" />
+        <span>全部</span>
+      </li>
+      <!--今天-->
+      <li nz-menu-item>
+        <nz-icon nzType="sun" nzTheme="outline" />
+        <span>今天</span>
+      </li>
+      <!--即将到来-->
+      <li nz-menu-item>
+        <nz-icon nzType="field-time" nzTheme="outline" />
+        <span>即将到来</span>
+      </li>
+      <!--已完成-->
+      <li nz-menu-item>
+        <nz-icon nzType="heart" nzTheme="outline" />
+        <span>已完成</span>
+      </li>
+      <!--已过期-->
+      <li nz-menu-item>
+        <nz-icon nzType="inbox" nzTheme="outline" />
+        <span>已过期</span>
+      </li>
+    </ul>
+    <div class="more">
+      <button
+        type="button"
+        nz-button
+        (click)="toggleTheme()"
+        style="border: none"
+      >
+        @if(currentTheme()=='dark'){
+        <nz-icon nzType="sun" nzTheme="outline" title="明亮模式" />
+        }@else {
+        <nz-icon nzType="moon" nzTheme="outline" title="暗黑模式" />
+        }
+      </button>
+    </div>
+  </nz-sider>
+  <nz-layout class="inner-layout">
+    <router-outlet />
+  </nz-layout>
+</nz-layout>

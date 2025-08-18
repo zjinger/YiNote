@@ -1,13 +1,9 @@
 <header class="header container">
-  <h1 class="logo">Todo List</h1>
   <nav class="nav">
-    <button class="nav__btn nav__btn--primary" aria-current="page">今天</button>
-    <button class="nav__btn">即将到来</button>
-    <button class="nav__btn">全部</button>
+    <button nz-button class="nav__btn" type="button">全部</button>
+    <button nz-button class="nav__btn" type="button">即将到来</button>
+    <button nz-button class="nav__btn" type="button">今天</button>
   </nav>
-  <button class="nav__btn" (click)="toggleTheme()">
-    {{ theme() === 'dark' ? '切到浅色' : '切到深色' }}
-  </button>
 </header>
 <main class="container">
   <section class="panel">
@@ -16,13 +12,14 @@
       <div class="panel__tools">
         <div class="search">
           <input
+            nz-input
             class="search__input"
             type="search"
             placeholder="搜索任务…"
             [ngModel]="query()"
             (ngModelChange)="query.set($event)"
           />
-          <span class="search__icon" aria-hidden>🔎</span>
+          <nz-icon class="search__icon" nzType="search" nzTheme="outline" />
         </div>
         <div class="filters">
           <button
@@ -47,22 +44,25 @@
             已完成
           </button>
           <div class="divider"></div>
-          <select
-            class="select"
+          <nz-select
             [ngModel]="sortKey()"
+            nzSize="large"
+            class="select"
             (ngModelChange)="sortKey.set($event)"
           >
-            <option value="">排序：默认</option>
-            <option value="pri-desc">优先级高→低</option>
-            <option value="pri-asc">优先级低→高</option>
-            <option value="date-asc">截止时间近→远</option>
-          </select>
+            <nz-option nzValue="" nzLabel="排序：默认"></nz-option>
+            <nz-option nzValue="pri-desc" nzLabel="优先级高→低"></nz-option>
+            <nz-option nzValue="pri-asc" nzLabel="优先级低→高"></nz-option>
+            <nz-option nzValue="date-asc" nzLabel="截止时间近→远"></nz-option>
+          </nz-select>
         </div>
       </div>
     </div>
 
     <form class="add" autocomplete="off" (ngSubmit)="add()">
       <input
+        nz-input
+        nzSize="large"
         class="add__input"
         type="text"
         name="title"
@@ -71,25 +71,30 @@
         (ngModelChange)="newTitle.set($event)"
       />
       <div class="add__right">
-        <input
-          class="add__date"
-          type="date"
-          [ngModel]="newDue()"
-          (ngModelChange)="newDue.set($event)"
+        <nz-date-picker
+          nzSize="large"
+          nzShowTime
           name="due"
-        />
-        <select
+          nzFormat="yyyy-MM-dd HH:mm:ss"
+          ngModel
+          (ngModelChange)="onChange($event)"
+          (nzOnOk)="onOk($event)"
+          nzPlaceHolder="请输入截止时间，可选"
+        ></nz-date-picker>
+
+        <nz-select
           class="add__select"
           aria-label="选择优先级"
           [ngModel]="newPriority()"
           (ngModelChange)="newPriority.set($event)"
           name="priority"
+          nzSize="large"
         >
-          <option value="normal" selected>普通</option>
-          <option value="high">高</option>
-          <option value="low">低</option>
-        </select>
-        <button class="btn btn--primary" type="submit">添加</button>
+          <nz-option nzValue="normal" nzLabel="普通"></nz-option>
+          <nz-option nzValue="high" nzLabel="高"></nz-option>
+          <nz-option nzValue="low" nzLabel="低"></nz-option>
+        </nz-select>
+        <button nz-button nzType="primary" type="submit">添加</button>
       </div>
     </form>
 
@@ -113,52 +118,84 @@
         >{{ stats().total }} 个任务 · {{ stats().done }} 个已完成</span
       >
       <div class="panel__foot-actions">
-        <button class="btn btn--ghost" type="button" (click)="clearDone()">
+        <button
+          nz-button
+          nzSize="large"
+          nzType="default"
+          type="button"
+          (click)="clearDone()"
+          class="btn"
+        >
           清除已完成
         </button>
-        <button class="btn" type="button" (click)="exportData()">导出</button>
+        <button
+          class="btn"
+          nz-button
+          nzSize="large"
+          nzType="default"
+          type="button"
+          (click)="exportData()"
+        >
+          导出
+        </button>
       </div>
     </footer>
   </section>
 </main>
-
-<dialog id="todo-edit-dlg" class="modal">
-  <form
-    method="dialog"
-    class="modal__card"
-    (submit)="$event.preventDefault(); saveEdit()"
-  >
-    <h3>编辑任务</h3>
-    <label
-      >标题
-      <input class="input" [(ngModel)]="editModel().title" name="title" />
-    </label>
-    <div class="row">
+<nz-modal
+  [(nzVisible)]="isVisible"
+  (nzOnCancel)="closeEdit()"
+  (nzOnOk)="saveEdit()"
+  nzMaskClosable="false"
+>
+  <ng-container *nzModalContent>
+    <form
+      method="dialog"
+      class="modal__card"
+      (submit)="$event.preventDefault(); saveEdit()"
+    >
+      <h3>编辑任务</h3>
       <label
-        >截止
+        >标题
         <input
+          nz-input
+          nzSize="large"
           class="input"
-          type="date"
-          [(ngModel)]="editModel().due"
-          name="due"
+          [(ngModel)]="editModel().title"
+          name="title"
         />
       </label>
-      <label
-        >优先级
-        <select
-          class="input"
+      <div class="row">
+        <label>截止 </label>
+      </div>
+      <div class="row">
+        <nz-date-picker
+          nzSize="large"
+          nzShowTime
+          name="due"
+          nzFormat="yyyy-MM-dd HH:mm:ss"
+          ngModel
+          (ngModelChange)="onChange($event,'edit')"
+          (nzOnOk)="onOk($event,'edit')"
+          nzPlaceHolder="请输入截止时间，可选"
+        ></nz-date-picker>
+      </div>
+      <div>
+        <label>优先级 </label>
+      </div>
+      <div class="row">
+        <nz-select
+          class="add__select"
+          aria-label="选择优先级"
           [(ngModel)]="editModel().priority"
           name="priority"
+          nzSize="large"
         >
-          <option value="high">高</option>
-          <option value="normal">普通</option>
-          <option value="low">低</option>
-        </select>
-      </label>
-    </div>
-    <div class="actions">
-      <button class="btn" type="button" (click)="closeEdit()">取消</button>
-      <button class="btn btn--primary" type="submit">保存</button>
-    </div>
-  </form>
-</dialog>
+          <nz-option nzValue="normal" nzLabel="普通"></nz-option>
+          <nz-option nzValue="high" nzLabel="高"></nz-option>
+          <nz-option nzValue="low" nzLabel="低"></nz-option>
+        </nz-select>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

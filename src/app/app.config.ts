@@ -3,6 +3,8 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
   importProvidersFrom,
+  APP_INITIALIZER,
+  provideAppInitializer,
 } from "@angular/core";
 import { provideRouter } from "@angular/router";
 
@@ -13,6 +15,7 @@ import zh from "@angular/common/locales/zh";
 import { FormsModule } from "@angular/forms";
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
 import { provideHttpClient } from "@angular/common/http";
+import { initializeApp } from "./app-initializer.service";
 
 registerLocaleData(zh);
 
@@ -25,5 +28,6 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(FormsModule),
     provideAnimationsAsync(),
     provideHttpClient(),
+    provideAppInitializer(initializeApp),
   ],
 };
