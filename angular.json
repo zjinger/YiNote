@@ -85,7 +85,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 1420
+            "port": 1420,
+            "host": "192.168.1.110"
           },
           "configurations": {
             "production": {

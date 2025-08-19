@@ -18,7 +18,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 # 运行系统命令/脚本（受权限控制），比如调用 cmd、powershell、sh 等。
 tauri-plugin-shell = "2"
 # 记录应用日志（Rust 端/JS 端），方便调试和运行时日志追踪。
